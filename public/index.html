@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102b4e">
+  <title>Aether Hospital & Pesquisa</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-art">
+      <div class="brand brand-light"><img class="brand-logo" src="/assets/aether-logo.svg" alt="Aether Hospital & Pesquisa"></div>
+      <div class="login-message"><span class="eyebrow">CUIDADO • CIÊNCIA • INOVAÇÃO</span><h1>Excelência em saúde.<br><em>Conectada por pessoas.</em></h1><p>Uma plataforma integrada para apoiar equipes, organizar cuidados e impulsionar a pesquisa clínica.</p></div>
+      <div class="art-footer">Plataforma integrada de gestão hospitalar</div>
+    </div>
+    <div class="login-panel">
+      <div class="mobile-brand brand"><img class="brand-logo" src="/assets/aether-logo.svg" alt="Aether Hospital & Pesquisa"></div>
+      <div class="login-form-wrap"><span class="eyebrow">BEM-VINDO(A) DE VOLTA</span><h2>Acesse sua conta</h2><p class="muted">Entre com as credenciais da sua equipe.</p>
+        <form id="loginForm">
+          <label for="email">E-mail profissional</label><input id="email" name="email" type="email" autocomplete="username" placeholder="nome@aether.com.br" required>
+          <label for="password">Senha</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button type="button" id="togglePassword" class="show-password" aria-label="Mostrar senha">◉</button></div>
+          <div class="login-options"><span>Por segurança, será necessário entrar novamente quando você fechar o navegador.</span></div>
+          <button class="primary-btn full" type="submit">Entrar no sistema <span>→</span></button><p id="loginError" class="error" role="alert"></p>
+        </form>
+        <div class="login-note"><span>ⓘ</span><p>Ambiente inicial do Aether. Entre com as credenciais fornecidas pelo administrador.</p></div>
+      </div>
+      <footer>© 2026 Aether Hospital & Pesquisa · Ambiente de demonstração</footer>
+    </div>
+  </div>
+  <div id="appScreen" class="app-screen hidden">
+    <aside class="sidebar">
+      <div class="brand brand-side"><img class="brand-logo" src="/assets/aether-logo.svg" alt="Aether Hospital & Pesquisa"></div>
+      <div class="side-label">MENU PRINCIPAL</div><nav id="sidebarNav"></nav>
+      <div class="sidebar-bottom"><div class="secure-box"><span>◈</span><div><b>Ambiente seguro</b><small>Acesso controlado por perfil</small></div></div><button id="logoutBtn" class="logout-btn">↪ <span>Sair do sistema</span></button></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><button id="mobileMenu" class="mobile-menu" aria-label="Abrir menu">☰</button><div class="breadcrumbs">Aether <span>/</span> <b id="breadcrumbCurrent">Visão geral</b></div><div class="top-actions"><button id="notificationBtn" class="icon-btn" aria-label="Notificações" title="Notificações">♧<i id="notificationDot"></i></button><div class="profile-chip"><div id="avatar" class="avatar">AA</div><div><b id="profileName">Usuário</b><small id="profileRole">Equipe</small></div><span class="chevron">⌄</span></div></div></header>
+      <div class="page-content"><div class="welcome-row"><div><span class="eyebrow">PAINEL DE CONTROLE</span><h1 id="pageTitle">Bom dia, equipe Aether <span>✦</span></h1><p id="pageSubtitle">Aqui está o resumo da operação hospitalar de hoje.</p></div><div class="date-pill">▦ <span id="todayDate"></span></div></div>
+        <div id="dashboardContent">
+          <div class="section-heading"><div><h2>Visão geral</h2><p>Acompanhe os principais indicadores da instituição.</p></div><button class="outline-btn" id="refreshBtn">↻ Atualizar dados</button></div>
+          <div id="metrics" class="metrics-grid"></div>
+          <div class="dashboard-grid"><section class="panel schedule-panel"><div class="panel-head"><div><h3>Agenda de hoje</h3><p>Próximos atendimentos</p></div><button class="text-btn" data-module="appointments">Ver agenda →</button></div><div id="scheduleList"></div></section>
+          <section class="panel activity-panel"><div class="panel-head"><div><h3>Atividade recente</h3><p>Atualizações do hospital</p></div><button class="dots-btn" aria-label="Mais opções">•••</button></div><div id="activityList"></div></section></div>
+          <section class="panel quick-panel"><div class="panel-head"><div><h3>Acesso rápido</h3><p>Atalhos para as áreas disponíveis no seu perfil.</p></div></div><div id="quickLinks" class="quick-links"></div></section>
+        </div>
+        <div id="moduleContent" class="hidden"></div>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

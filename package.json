@@ -1,0 +1,21 @@
+{
+  "name": "aether-hospital-pesquisa",
+  "version": "8.1.1",
+  "description": "Aether Hospital & Pesquisa — sistema inicial com painel e controle de acesso por função",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "admin:reset": "node scripts/reset-admin-password.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "better-sqlite3": "^12.2.0"
+  }
+}
