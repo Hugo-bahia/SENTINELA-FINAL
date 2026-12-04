@@ -97,7 +97,39 @@ function settingsModule() { return `<section class="module-panel"><span class="e
 async function openModule(module) { if(!currentUser.modules.includes(module))return showToast("Seu perfil não tem acesso a este módulo.");if(module==="dashboard"&&currentUser.role!=="admin")return showToast("A visão geral é exclusiva do administrador.");setNavActive(module);$(".sidebar").classList.remove("open");if(module==="dashboard")return loadDashboard();$("#dashboardContent").classList.add("hidden");$("#moduleContent").classList.remove("hidden");const label=navDefinitions.find(n=>n[0]===module)?.[1]||"Módulo";$("#breadcrumbCurrent").textContent=label;$("#pageTitle").innerHTML=`${esc(label)} <span>✦</span>`;$("#pageSubtitle").textContent=moduleDescriptions[module]||"Área de trabalho do Aether Hospital & Pesquisa.";
   if(module==="patients") { $("#moduleContent").innerHTML=patientsWorkflowPage(); const form=$("#patientWorkflowForm"); if(form)form.addEventListener("submit",async e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(form));const result=await api("/api/workflow/patients",{method:"POST",body:JSON.stringify(data)});showToast(`Paciente cadastrado. Prontuário ${result.medicalRecord}. Pesquise-o e encaminhe para triagem.`);form.reset();loadWorkflowPatients($("#patientSearchQuery")?.value||"");}catch(err){showToast(err.message);}});$("#reloadWorkflowPatients").addEventListener("click",()=>loadWorkflowPatients($("#patientSearchQuery")?.value||""));$("#patientSearchForm").addEventListener("submit",e=>{e.preventDefault();loadWorkflowPatients($("#patientSearchQuery").value.trim());});$("#clearPatientSearch").addEventListener("click",()=>{$("#patientSearchQuery").value="";loadWorkflowPatients();});return loadWorkflowPatients(); }
   if(module==="notifications") { $("#moduleContent").innerHTML=notificationsPage();$("#reloadNotifications").addEventListener("click",loadNotifications);if($("#broadcastForm"))$("#broadcastForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/notifications",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});showToast("Comunicado enviado.");e.currentTarget.reset();}catch(err){showToast(err.message);}});return loadNotifications(); }
-  if(module==="pharmacy") { $("#moduleContent").innerHTML=pharmacyWorkflowPage();if($("#inventoryForm"))$("#inventoryForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/inventory",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});showToast("Estoque atualizado.");e.currentTarget.reset();loadInventory();loadNotificationsBadge();}catch(err){showToast(err.message);}});$("#stockRequestForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/stock-requests",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});showToast("Solicitação enviada ao administrador.");e.currentTarget.reset();loadNotificationsBadge();}catch(err){showToast(err.message);}});$("#reloadInventory").addEventListener("click",loadInventory);if($("#reloadStockRequests"))$("#reloadStockRequests").addEventListener("click",loadStockRequests);await loadInventory();if(currentUser.role==="admin")loadStockRequests();return; }
+  if(module==="pharmacy") { $("#moduleContent").innerHTML=pharmacyWorkflowPage();if($("#inventoryForm"))$("#inventoryForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/inventory",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});showToast("Estoque atualizado.");e.currentTarget.reset();loadInventory();loadNotificationsBadge();}catch(err){showToast(err.message);}});$("#stockRequestForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/stock-requests",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});showToast("Solicitação enviada ao administrador.");e.currentTarget.reset();loadNotificationsBadge();}catch(err){showToast(err.message);}});$("#reloadInventory").addEventListener("click",loadInventory);if($("#reloadStockRequests"))$("#reloadStockRequests").addEventListener("click",loadStockRequests);await loadInventory();if(currentUser.role==="admin")loadStockRequests();return; } const inventoryData = Object.fromEntries(
+  new FormData(e.currentTarget)
+);
+
+if (inventoryData.expiryDate) {
+  const data = inventoryData.expiryDate;
+
+  if (!/^\d{4}\/\d{2}\/\d{2}$/.test(data)) {
+    throw new Error("Use o formato AAAA/MM/DD.");
+  }
+
+  const [ano, mes, dia] = data.split("/");
+
+  const dataValida = new Date(
+    Number(ano),
+    Number(mes) - 1,
+    Number(dia)
+  );
+
+  if (
+    dataValida.getFullYear() !== Number(ano) ||
+    dataValida.getMonth() !== Number(mes) - 1 ||
+    dataValida.getDate() !== Number(dia)
+  ) {
+    throw new Error("Informe uma data válida.");
+  }
+
+  inventoryData.expiryDate = `${ano}-${mes}-${dia}`;
+  await api("/api/inventory", {
+  method: "POST",
+  body: JSON.stringify(inventoryData)
+});
+}
   if(module==="beds") { $("#moduleContent").innerHTML=bedsWorkflowPage();if($("#generateFloorMaps"))$("#generateFloorMaps").addEventListener("click",async()=>{const unitId=$("#mapUnitFilter")?.value||$("#bedUnitSelect")?.value;if(!unitId){showToast("Cadastre ou selecione uma unidade hospitalar primeiro.");return;}try{const r=await api("/api/beds/generate-standard-map",{method:"POST",body:JSON.stringify({unitId:Number(unitId)})});showToast(`Plantas criadas: ${r.created} quartos adicionados.`);await loadBedMap();}catch(e){showToast(e.message);}});$("#reloadAdmissions").addEventListener("click",loadAdmissions);$("#reloadBedMap").addEventListener("click",loadBedMap);if($("#unitForm"))$("#unitForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/beds/units",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});showToast("Unidade cadastrada.");e.currentTarget.reset();loadBedMap();}catch(err){showToast(err.message);}});if($("#roomCatalogForm"))$("#roomCatalogForm").addEventListener("submit",async e=>{e.preventDefault();try{const result=await api("/api/beds/rooms",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});showToast('Quarto adicionado ao mapa com uma maca.');e.currentTarget.reset();await loadBedMap();}catch(err){showToast(err.message);}});await loadBedMap();return loadAdmissions(); }
   if(module==="triage") { $("#moduleContent").innerHTML=triageWorkflowPage();$("#reloadTriage").addEventListener("click",loadTriageQueue);return loadTriageQueue(); }
   if(module==="consultation") { $("#moduleContent").innerHTML=consultationWorkflowPage();$("#reloadDoctorQueue").addEventListener("click",loadDoctorQueue);return loadDoctorQueue(); }
